@@ -1,5 +1,16 @@
 # Blockbench Mobile
 
+> **Unofficial project.** This is not an official Blockbench version and is
+> not made by the Blockbench team. It is a community Android wrapper around
+> the official Blockbench web build. Sharing was discussed with Jannis
+> (Blockbench author) on 2026-12-14: it is fine to share as long as it is
+> clear this is not official. The team is considering an official Android
+> version, with no immediate plans.
+>
+> **Projeto não oficial.** Esta não é uma versão oficial do Blockbench e
+> não é feita pela equipe do Blockbench. É um empacotamento Android da
+> comunidade em volta da build web oficial.
+
 APK Android com a build web oficial do Blockbench 5.2.4 embutida nos assets,
 servida localmente em https://blockbench.local/ via interceptação do WebView.
 Funciona offline de verdade: os arquivos moram no APK/dados do app, não no
