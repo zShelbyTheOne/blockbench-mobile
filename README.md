@@ -19,12 +19,11 @@ sem depender de internet nem de cache de navegador.
 - Projetos recentes na tela inicial, acima do Novo, em plaquinhas com
   miniatura, nome, data e favorito; seta para a página com até 50 recentes.
   Sair sem salvar não perde o projeto; nada abre sozinho, você escolhe.
-- Atualização OTA da camada web: ao abrir, checa
-  https://blockbench-mobile.zshelbyt1.workers.dev/update.json
-  (`{version, zipUrl, sha256}`); se houver versão maior, baixa o zip da
-  build web, confere SHA-256, extrai para `files/updates/<versão>` e usa
-  na próxima abertura. Sem internet ou sem manifest, a versão embutida
-  continua.
+- Atualização automática direto da build web oficial
+  (web.blockbench.net), sem GitHub e sem Cloudflare próprios: ao abrir, o
+  app lê a lista de arquivos do service worker oficial; se mudou, baixa os
+  arquivos novos para os dados do app e usa na próxima abertura. Sem
+  internet, a versão embutida/ativa continua funcionando offline.
 
 ## Build
 
@@ -36,7 +35,10 @@ perder dados.
 
 ## Licença
 
-Blockbench é de JannisX11 e contribuidores, licenciado sob GPL-3.0.
-Este projeto empacota a build web oficial sem modificar o editor; a camada
-mobile (WebView, persistência, recentes, OTA) fica sob a mesma licença.
-Veja `LICENSE`.
+A camada mobile deste projeto (WebView, persistência, recentes, atualização)
+é open source sob a Licença Apache 2.0. Veja `LICENSE`.
+
+O Blockbench em si, de JannisX11 e contribuidores, é licenciado sob
+GPL-3.0-or-later; a build web oficial empacotada aqui continua sob essa
+licença e não é relicenciada. Veja `LICENSE-BLOCKBENCH`. Quem distribuir o
+APK precisa respeitar a GPL do Blockbench.

@@ -43,7 +43,7 @@ import java.util.zip.ZipInputStream;
 public class MainActivity extends Activity {
     private static final String HOST = "blockbench.local";
     private static final String START_URL = "https://" + HOST + "/index.html";
-    private static final String UPDATE_MANIFEST = "https://blockbench-mobile.zshelbyt1.workers.dev/update.json";
+    private static final String OFFICIAL_WEB = "https://web.blockbench.net/";
     private static final String BUNDLED_VERSION = "5.2.4";
 
     private WebView webView;
@@ -296,34 +296,68 @@ public class MainActivity extends Activity {
             "handle({href:String(url),download:'blockbench-export'});return null;}" +
             "return origOpen.apply(window,arguments);};})();";
 
+    // Auto-update straight from the official Blockbench web build:
+    // no GitHub, no Cloudflare of ours. The official service worker lists
+    // every precached file with a revision; when that list changes, the
+    // new files are downloaded into app storage and used next launch.
     private void checkForUpdate() {
         new Thread(() -> {
             try {
+                String serviceWorker = fetchText(OFFICIAL_WEB + "service_worker.js");
+                java.util.TreeSet<String> entries = new java.util.TreeSet<>();
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("\"url\"\\s*:\\s*\"([^\"]+)\"[^}]*?\"revision\"\\s*:\\s*\"([^\"]*)\"")
+                        .matcher(serviceWorker);
+                while (m.find()) entries.add(m.group(1) + "@" + m.group(2));
+                if (entries.isEmpty()) return;
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                for (String e : entries) md.update(e.getBytes(StandardCharsets.UTF_8));
+                StringBuilder sb = new StringBuilder();
+                for (byte b : md.digest()) sb.append(String.format("%02x", b));
+                String version = "web-" + sb.substring(0, 16);
                 String current = getSharedPreferences("updates", MODE_PRIVATE)
                         .getString("active_version", BUNDLED_VERSION);
-                JSONObject manifest = new JSONObject(fetchText(UPDATE_MANIFEST));
-                String version = manifest.optString("version", "");
-                String zipUrl = manifest.optString("zipUrl", "");
-                String sha256 = manifest.optString("sha256", "");
-                if (version.isEmpty() || zipUrl.isEmpty() || version.equals(current)) return;
-                if (compareVersions(version, current) <= 0) return;
+                if (version.equals(current)) return;
 
-                File tmpZip = new File(getCacheDir(), "update-" + version + ".zip");
-                download(zipUrl, tmpZip);
-                if (!sha256.isEmpty() && !sha256.equalsIgnoreCase(sha256Hex(tmpZip))) {
-                    tmpZip.delete();
+                File dest = new File(getFilesDir(), "updates/" + version);
+                if (dest.exists()) deleteRecursive(dest);
+                dest.mkdirs();
+                String destPath = dest.getCanonicalPath();
+                for (String entry : entries) {
+                    String path = entry.substring(0, entry.lastIndexOf('@'));
+                    if (path.startsWith("./")) path = path.substring(2);
+                    if (path.contains("..") || path.startsWith("/")) continue;
+                    File out = new File(dest, path);
+                    if (!out.getCanonicalPath().startsWith(destPath)) continue;
+                    File parent = out.getParentFile();
+                    if (parent != null) parent.mkdirs();
+                    download(OFFICIAL_WEB + path, out);
+                }
+                File index = new File(dest, "index.html");
+                if (!index.isFile() || !new File(dest, "dist/bundle.js").isFile()) {
+                    deleteRecursive(dest);
                     return;
                 }
-                File dest = new File(getFilesDir(), "updates/" + version);
-                extractZip(tmpZip, dest);
-                tmpZip.delete();
-                if (!new File(dest, "index.html").isFile()) return;
+                // Keep the mobile persistence layer in the updated build.
+                try (InputStream in = getAssets().open("www/mobile-persistence.js");
+                     FileOutputStream out = new FileOutputStream(
+                             new File(dest, "mobile-persistence.js"))) {
+                    out.write(readAll(in));
+                }
+                String html = new String(java.nio.file.Files.readAllBytes(index.toPath()),
+                        StandardCharsets.UTF_8);
+                if (!html.contains("mobile-persistence.js")) {
+                    html = html.replace("dist/bundle.js",
+                            "mobile-persistence.js\"></script>\n\t<script type=\"module\" src=\"dist/bundle.js");
+                    java.nio.file.Files.write(index.toPath(),
+                            html.getBytes(StandardCharsets.UTF_8));
+                }
                 getSharedPreferences("updates", MODE_PRIVATE).edit()
                         .putString("active_version", version).apply();
-                runOnUiThread(() -> toast("Blockbench atualizado para " + version +
-                        ". Vale na próxima abertura."));
+                runOnUiThread(() -> toast(
+                        "Blockbench atualizado. Vale na próxima abertura."));
             } catch (Exception ignored) {
-                // Offline or no update published yet: bundled version keeps working.
+                // Offline: bundled/active version keeps working.
             }
         }).start();
     }
