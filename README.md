@@ -8,6 +8,13 @@ cache do Chrome (o problema do PWA).
 Projeto pessoal de zShelbyTheONEz, feito para modelar no celular (Moto G30)
 sem depender de internet nem de cache de navegador.
 
+## Baixar
+
+APK pronto na página de [Releases](https://github.com/zShelbyTheOne/blockbench-mobile/releases):
+baixe `Blockbench-Mobile.apk`, abra no celular e permita instalar de fonte
+desconhecida (é APK fora da Play Store). Para atualizar, instale por cima,
+sem desinstalar.
+
 ## O que funciona
 
 - Abrir offline, com o Blockbench embutido no APK.
