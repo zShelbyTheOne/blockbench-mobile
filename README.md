@@ -4,8 +4,7 @@
 > not made by the Blockbench team. It is a community Android wrapper around
 > the official Blockbench web build. Sharing was discussed with Jannis
 > (Blockbench author) on 2026-12-14: it is fine to share as long as it is
-> clear this is not official. The team is considering an official Android
-> version, with no immediate plans.
+> clear this is not official.
 >
 > **Projeto não oficial.** Esta não é uma versão oficial do Blockbench e
 > não é feita pela equipe do Blockbench. É um empacotamento Android da
