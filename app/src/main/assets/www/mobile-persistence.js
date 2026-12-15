@@ -150,7 +150,7 @@
       if (!!a.favorite !== !!b.favorite) return a.favorite ? -1 : 1;
       return (b.date || 0) - (a.date || 0);
     });
-    var signature = library.map(function (p) {
+    var signature = (document.documentElement.lang || '') + '|' + library.map(function (p) {
       return p.uuid + ':' + (p.date || 0) + ':' + (p.favorite ? 1 : 0) + ':' + (p.thumbnail ? p.thumbnail.length : 0);
     }).join('|');
     var existing = document.querySelector('#mobile_recent_section');
@@ -165,10 +165,10 @@
     headingRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between';
     var heading = document.createElement('h2');
     heading.id = 'mobile_recent_heading';
-    heading.textContent = 'Recentes';
+    heading.textContent = (typeof tl === 'function' ? tl('mode.start.recent') : 'Recent');
     var arrow = document.createElement('button');
     arrow.innerHTML = '<i class="material-icons">arrow_forward</i>';
-    arrow.title = 'Ver todos os recentes';
+    arrow.title = (typeof tl === 'function' ? tl('mode.start.recent') : 'Recent');
     arrow.addEventListener('click', openRecentPage);
     headingRow.appendChild(heading);
     headingRow.appendChild(arrow);
@@ -188,7 +188,7 @@
     list.className = 'recent_list_grid';
     if (!library.length) {
       var empty = document.createElement('div');
-      empty.textContent = 'Nenhum projeto recente';
+      empty.textContent = (typeof tl === 'function' ? tl('mode.start.no_recents') : 'No recently opened models');
       list.appendChild(empty);
     }
     library.slice(0, 8).forEach(function (project) {
@@ -201,7 +201,7 @@
   function buildRecentCard(project) {
       var item = document.createElement('li');
       item.className = 'recent_project thumbnail';
-      item.title = project.name || 'Projeto sem nome';
+      item.title = project.name || 'Unnamed project';
       if (project.thumbnail) {
         var img = document.createElement('img');
         img.className = 'thumbnail_image';
@@ -211,16 +211,16 @@
       }
       var name = document.createElement('span');
       name.className = 'recent_project_name';
-      name.textContent = project.name || 'Projeto sem nome';
+      name.textContent = project.name || 'Unnamed project';
       item.appendChild(name);
       var date = document.createElement('span');
       date.className = 'recent_project_date';
       date.textContent = project.date
-        ? new Date(project.date * 1000).toLocaleDateString('pt-BR') : '';
+        ? new Date(project.date * 1000).toLocaleDateString(document.documentElement.lang || undefined) : '';
       item.appendChild(date);
       var favorite = document.createElement('div');
       favorite.className = 'recent_favorite_button' + (project.favorite ? ' favorite_enabled' : '');
-      favorite.title = 'Favoritar';
+      favorite.title = (typeof tl === 'function' ? tl('mode.start.recent.favorite') : 'Favorite');
       favorite.innerHTML = '<i class="fa_big icon fa-star ' + (project.favorite ? 'fas' : 'far') + '"></i>';
       favorite.addEventListener('click', function (event) {
         event.stopPropagation();
@@ -234,11 +234,11 @@
       var remove = document.createElement('div');
       remove.className = 'recent_favorite_button';
       remove.style.right = '34px';
-      remove.title = 'Remover dos recentes';
+      remove.title = (typeof tl === 'function' ? tl('generic.remove') : 'Remove');
       remove.innerHTML = '<i class="material-icons icon">clear</i>';
       remove.addEventListener('click', function (event) {
         event.stopPropagation();
-        if (confirm('Remover esse projeto dos recentes?')) deleteLibraryProject(project);
+        if (confirm((typeof tl === 'function' ? tl('generic.remove') : 'Remove') + '?')) deleteLibraryProject(project);
       });
       item.appendChild(remove);
       item.addEventListener('click', function () {
@@ -263,10 +263,10 @@
     header.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:14px';
     var back = document.createElement('button');
     back.innerHTML = '<i class="material-icons">arrow_back</i>';
-    back.title = 'Voltar';
+    back.title = (typeof tl === 'function' ? tl('generic.back') : 'Back');
     back.addEventListener('click', function () { page.remove(); renderLibrary(true); });
     var title = document.createElement('h2');
-    title.textContent = 'Recentes (' + library.length + ')';
+    title.textContent = (typeof tl === 'function' ? tl('mode.start.recent') : 'Recent') + ' (' + library.length + ')';
     title.style.margin = '0';
     header.appendChild(back);
     header.appendChild(title);
@@ -274,7 +274,7 @@
     var list = document.createElement('ul');
     list.id = 'mobile_recent_projects';
     list.className = 'recent_list_grid';
-    if (!library.length) list.textContent = 'Nenhum projeto recente';
+    if (!library.length) list.textContent = (typeof tl === 'function' ? tl('mode.start.no_recents') : 'No recently opened models');
     library.forEach(function (project) { list.appendChild(buildRecentCard(project)); });
     page.appendChild(list);
     document.body.appendChild(page);
