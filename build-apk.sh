@@ -17,7 +17,7 @@ mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/res-compiled"
   -A app/src/main/assets \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 42 \
+  --version-code 43 \
   --version-name 5.2.4 \
   "$OUT/res-compiled/res.zip"
 
