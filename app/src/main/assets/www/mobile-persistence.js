@@ -51,8 +51,11 @@
             // them, like recent projects on PC. Only manual delete removes.
             var library = [];
             try { library = JSON.parse(bridge.getProjectLibrary() || '[]'); } catch (e) {}
+            var deleted = [];
+            try { deleted = JSON.parse(localStorage.getItem('bbmobile_deleted_recents') || '[]'); } catch (e) {}
+            library = library.filter(function (x) { return deleted.indexOf(x.uuid) < 0; });
             backups.forEach(function (p) {
-              if (!p || !p.uuid || !p.data) return;
+              if (!p || !p.uuid || !p.data || deleted.indexOf(p.uuid) >= 0) return;
               var i = library.findIndex(function (x) { return x.uuid === p.uuid; });
               if (i >= 0) { p.favorite = library[i].favorite; p.thumbnail = library[i].thumbnail; library[i] = p; } else library.push(p);
             });
@@ -89,7 +92,9 @@
           return backups;
         }
       }
-      return library;
+      var deleted = [];
+      try { deleted = JSON.parse(localStorage.getItem('bbmobile_deleted_recents') || '[]'); } catch (e) {}
+      return library.filter(function (p) { return deleted.indexOf(p.uuid) < 0; });
     } catch (e) { return []; }
   }
 
@@ -105,8 +110,14 @@
   }
 
   function deleteLibraryProject(project) {
+    var deleted = [];
+    try { deleted = JSON.parse(localStorage.getItem('bbmobile_deleted_recents') || '[]'); } catch (e) {}
+    if (deleted.indexOf(project.uuid) < 0) deleted.push(project.uuid);
+    try { localStorage.setItem('bbmobile_deleted_recents', JSON.stringify(deleted)); } catch (e) {}
     var library = getLibrary().filter(function (p) { return p.uuid !== project.uuid; });
     bridge.saveProjectLibrary(JSON.stringify(library));
+    var page = document.querySelector('#mobile_recent_page');
+    if (page) { page.remove(); openRecentPage(); }
     renderLibrary(true);
   }
 
