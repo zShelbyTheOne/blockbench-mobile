@@ -178,9 +178,9 @@
       var style = document.createElement('style');
       style.id = 'mobile_recent_style';
       style.textContent =
-        '#mobile_recent_projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,170px));gap:10px;justify-content:start;padding:0;margin:0}' +
-        '#mobile_recent_projects .recent_project{width:auto;max-width:170px;min-height:0}' +
-        '#mobile_recent_projects .thumbnail_image{width:100%;height:90px;object-fit:cover;display:block}';
+        '#mobile_recent_projects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-content:start;padding:0;margin:0}' +
+        '#mobile_recent_projects .recent_project{width:auto;max-width:none;min-height:0}' +
+        '#mobile_recent_projects .thumbnail_image{width:100%;height:72px;object-fit:cover;display:block}';
       document.head.appendChild(style);
     }
     var list = document.createElement('ul');
@@ -191,7 +191,7 @@
       empty.textContent = (typeof tl === 'function' ? tl('mode.start.no_recents') : 'No recently opened models');
       list.appendChild(empty);
     }
-    library.slice(0, 8).forEach(function (project) {
+    library.slice(0, 9).forEach(function (project) {
       list.appendChild(buildRecentCard(project));
     });
     section.appendChild(list);
@@ -201,7 +201,7 @@
   function buildRecentCard(project) {
       var item = document.createElement('li');
       item.className = 'recent_project thumbnail';
-      item.title = project.name || 'Unnamed project';
+      item.title = project.name || 'Projeto sem nome';
       if (project.thumbnail) {
         var img = document.createElement('img');
         img.className = 'thumbnail_image';
@@ -211,7 +211,7 @@
       }
       var name = document.createElement('span');
       name.className = 'recent_project_name';
-      name.textContent = project.name || 'Unnamed project';
+      name.textContent = project.name || 'Projeto sem nome';
       item.appendChild(name);
       var date = document.createElement('span');
       date.className = 'recent_project_date';
@@ -238,7 +238,7 @@
       remove.innerHTML = '<i class="material-icons icon">clear</i>';
       remove.addEventListener('click', function (event) {
         event.stopPropagation();
-        if (confirm((typeof tl === 'function' ? tl('generic.remove') : 'Remove') + '?')) deleteLibraryProject(project);
+        if (confirm('Remover esse projeto dos recentes?')) deleteLibraryProject(project);
       });
       item.appendChild(remove);
       item.addEventListener('click', function () {
